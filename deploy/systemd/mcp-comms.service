@@ -1,0 +1,17 @@
+[Unit]
+Description=Ecosystem Layer 2 MCP Comms Server (approval-gated email and webhook)
+After=network-online.target nats-server.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ecosystem
+EnvironmentFile=-/opt/ecosystem/.env
+ExecStart=/opt/ecosystem/bin/mcp-comms
+MemoryMax=32M
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+[Unit]
+Description=Ecosystem Agent Query (Complexity-gated research orchestrator)
+After=network-online.target nats-server.service llm-gateway.service mcp-vault.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ecosystem/services/brains/agent-query
+EnvironmentFile=-/opt/ecosystem/.env
+ExecStart=/opt/ecosystem/services/brains/agent-query/.venv/bin/python main.py
+MemoryMax=150M
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

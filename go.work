@@ -1,0 +1,17 @@
+go 1.24.0
+
+use (
+	./contracts/gen/go
+	./pkg/go/common
+	./services/spine/llm-gateway
+	./services/spine/omni-ingress
+	./services/spine/job-spawner
+	./services/cli/ops
+	./services/mcp/mcp-comms
+	./workers/worker-publish
+	./workers/worker-sandbox
+	./workers/worker-sync
+	./workers/worker-docs
+	./workers/worker-ast
+	./workers/worker-artifact
+)

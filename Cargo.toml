@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = [
+    "contracts/gen/rust",
+    "services/mcp/mcp-vault",
+    "services/mcp/mcp-dev",
+    "services/brains/agent-sentinel",
+    "workers/worker-netsec",
+]
+
+[profile.release]
+lto = true
+strip = true

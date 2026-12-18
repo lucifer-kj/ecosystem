@@ -1,0 +1,17 @@
+[Unit]
+Description=Ecosystem Layer 2 MCP Dev Server (read-only prepush, logs, health)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ecosystem
+EnvironmentFile=-/opt/ecosystem/.env
+ExecStart=/opt/ecosystem/bin/mcp-dev
+MemoryMax=32M
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

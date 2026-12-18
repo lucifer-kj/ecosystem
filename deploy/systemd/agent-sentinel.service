@@ -1,0 +1,17 @@
+[Unit]
+Description=Ecosystem Agent Sentinel (URL/SSL monitor -> llm-gateway -> NATS alert)
+After=network-online.target nats-server.service llm-gateway.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ecosystem
+EnvironmentFile=-/opt/ecosystem/.env
+ExecStart=/opt/ecosystem/bin/agent-sentinel
+MemoryMax=64M
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

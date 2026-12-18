@@ -1,0 +1,12 @@
+[Unit]
+Description=Ecosystem Agent Brief (Daily 8:00 AM Digest)
+After=network-online.target nats-server.service llm-gateway.service mcp-vault.service mcp-dev.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/ecosystem/services/brains/agent-brief
+EnvironmentFile=-/opt/ecosystem/.env
+ExecStart=/opt/ecosystem/services/brains/agent-brief/.venv/bin/python main.py
+MemoryMax=128M
+NoNewPrivileges=true

@@ -1,0 +1,11 @@
+[Unit]
+Description=Ecosystem Worker Sync (Daily SQLite VACUUM INTO + Rustic Backup)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/ecosystem
+EnvironmentFile=-/opt/ecosystem/.env
+ExecStart=/bin/sh -c 'printf "{\"workspace_id\":\"vault\",\"db_path\":\"/var/lib/ecosystem/vault.db\"}\n" | /opt/ecosystem/bin/worker-sync'
+MemoryMax=128M
+NoNewPrivileges=true

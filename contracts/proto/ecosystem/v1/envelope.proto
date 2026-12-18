@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package ecosystem.v1;
+
+option go_package = "ecosystem/contracts/gen/go/ecosystem/v1;ecosystemv1";
+
+enum AuthScope {
+  AUTH_SCOPE_UNSPECIFIED = 0;
+  AUTH_SCOPE_READ_ONLY = 1;
+  AUTH_SCOPE_STANDARD = 2;
+  AUTH_SCOPE_ELEVATED = 3;
+}
+
+message ContextEnvelope {
+  string trace_id = 1;
+  string workspace_id = 2;
+  AuthScope auth_scope = 3;
+  string idempotency_key = 4;
+  string timestamp = 5;
+  string channel = 6;
+  string sender_id = 7;
+  string chat_id = 8;
+  string text = 9;
+  string tier = 10;
+  string approval_token = 11;
+}
+
+message AgentReplyEvent {
+  ContextEnvelope envelope = 1;
+  string status = 2;
+  int32 vault_hits = 3;
+  string provider = 4;
+  string model = 5;
+  string reply = 6;
+}
+
+message SentinelAlertEvent {
+  ContextEnvelope envelope = 1;
+  string service = 2;
+  string target = 3;
+  string url = 4;
+  int32 status_code = 5;
+  string error = 6;
+  map<string, string> headers = 7;
+  string summary = 8;
+}
+
+message DailyBriefEvent {
+  ContextEnvelope envelope = 1;
+  string service = 2;
+  repeated string bullets = 3;
+  repeated string scope_creep_flags = 4;
+}
+
+message CompileSkillEvent {
+  ContextEnvelope envelope = 1;
+  string service = 2;
+  string workflow = 3;
+  int32 count = 4;
+  int32 distinct_traces = 5;
+}

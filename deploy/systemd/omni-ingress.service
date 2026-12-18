@@ -1,0 +1,20 @@
+[Unit]
+Description=Ecosystem Omni-Ingress (HTTP + Telegram -> NATS JetStream)
+After=network-online.target nats-server.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+EnvironmentFile=/opt/ecosystem/.env
+ExecStart=/opt/ecosystem/bin/omni-ingress
+Restart=always
+RestartSec=3s
+
+# 4GB VPS Bulkhead
+MemoryMax=64M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target

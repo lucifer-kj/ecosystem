@@ -1,0 +1,12 @@
+.env
+bin/
+data/
+*.db
+*.db-wal
+*.db-shm
+target/
+.venv/
+__pycache__/
+
+# Synced build artifact
+services/cli/ops/workflows.json

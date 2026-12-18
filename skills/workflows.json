@@ -1,0 +1,135 @@
+{
+  "version": "2.0",
+  "workflows": [
+    {
+      "id": "site-audit",
+      "name": "Site Security, SEO & Perf Audit",
+      "category": "Research",
+      "description": "Audit a URL via worker-netsec, check vault history, synthesize prioritized fixes, and save to vault.",
+      "aliases": ["audit"],
+      "tier": "fast",
+      "steps": [
+        { "id": "probe", "kind": "worker", "target": "worker-netsec", "label": "Run site-auditor-api + header probe" },
+        { "id": "history", "kind": "vault", "target": "vault_get", "doc_id": "personal:audit-checklist", "label": "Load audit checklist from vault" },
+        { "id": "summarize", "kind": "llm", "target": "summarize", "prompt": "Turn this raw site audit JSON ({{steps.probe.output}}) and checklist ({{steps.history.output}}) into a concise, prioritized action plan (Security, SEO, Performance). Max 8 bullets.", "label": "Prioritize findings via llm-gateway" },
+        { "id": "save", "kind": "vault", "target": "vault_upsert", "doc_id": "audit-{{slug(input.url)}}", "label": "Persist audit summary to mcp-vault" }
+      ]
+    },
+    {
+      "id": "deep-research",
+      "name": "Deep Web Research & Brief",
+      "category": "Research",
+      "description": "Dispatch to agent-query and save synthesized brief to mcp-vault.",
+      "aliases": ["research"],
+      "tier": "deep",
+      "steps": [
+        { "id": "query", "kind": "agent", "target": "agent-query", "label": "Run agent-query web research" },
+        { "id": "save", "kind": "vault", "target": "vault_upsert", "doc_id": "research-{{slug(input.topic)}}", "label": "Save research brief to mcp-vault" }
+      ]
+    },
+    {
+      "id": "combine-notes",
+      "name": "Combine Vault Notes",
+      "category": "Vault",
+      "description": "Fetch multiple workspace:doc_id notes via vault_get_many, synthesize, and save to vault.",
+      "aliases": ["combine"],
+      "tier": "fast",
+      "steps": [
+        { "id": "fetch", "kind": "vault", "target": "vault_get_many", "label": "Fetch referenced vault notes" },
+        { "id": "synth", "kind": "llm", "target": "synthesize", "prompt": "Combine and synthesize these notes ({{steps.fetch.output}}) into a single cohesive document.", "label": "Synthesize combined note" },
+        { "id": "save", "kind": "vault", "target": "vault_upsert", "doc_id": "combined-{{slug(input.topic)}}", "label": "Save combined note to mcp-vault" }
+      ]
+    },
+    {
+      "id": "data-health",
+      "name": "Data Profiling & Health Summary",
+      "category": "Data & Analytics",
+      "description": "Profile CSV/JSON/Parquet via worker-data (DuckDB) and summarize anomalies & margins.",
+      "aliases": ["data", "data-health"],
+      "tier": "fast",
+      "steps": [
+        { "id": "profile", "kind": "worker", "target": "worker-data", "label": "Profile dataset via DuckDB" },
+        { "id": "interpret", "kind": "llm", "target": "interpret", "prompt": "Summarize dataset health, anomalies, and key margins from: {{steps.profile.output}}", "label": "Interpret stats via llm-gateway" }
+      ]
+    },
+    {
+      "id": "publish-report",
+      "name": "Approval-Gated Report Publish",
+      "category": "Files & Docs",
+      "description": "Load note via vault_get, verify approval gate, and publish via worker-publish.",
+      "aliases": ["publish"],
+      "tier": "fast",
+      "requires_approval": true,
+      "steps": [
+        { "id": "load", "kind": "vault", "target": "vault_get", "label": "Load note from mcp-vault" },
+        { "id": "pub", "kind": "worker", "target": "worker-publish", "label": "Publish artifact via worker-publish" }
+      ]
+    },
+    {
+      "id": "compile-pdf",
+      "name": "Compile Branded PDF",
+      "category": "Files & Docs",
+      "description": "Load note via vault_get and compile branded PDF via worker-artifact (Typst).",
+      "aliases": ["pdf"],
+      "tier": "fast",
+      "steps": [
+        { "id": "load", "kind": "vault", "target": "vault_get", "label": "Load note from mcp-vault" },
+        { "id": "pdf", "kind": "worker", "target": "worker-artifact", "label": "Compile PDF via worker-artifact" }
+      ]
+    },
+    {
+      "id": "client-pitch",
+      "name": "Client Audit & PDF Pitch",
+      "category": "Research",
+      "description": "Audit client URL, load pricing tiers & checklist, and compile a branded PDF pitch.",
+      "aliases": ["pitch"],
+      "tier": "deep",
+      "steps": [
+        { "id": "probe", "kind": "worker", "target": "worker-netsec", "label": "Audit client URL" },
+        { "id": "ctx", "kind": "vault", "target": "vault_get_many", "refs": "personal:pricing-tiers,personal:audit-checklist", "label": "Load pricing & checklist" },
+        { "id": "draft", "kind": "llm", "target": "pitch", "prompt": "Create a prioritized ROI client pitch using audit ({{steps.probe.output}}) and pricing ({{steps.ctx.output}}).", "label": "Draft client pitch" },
+        { "id": "pdf", "kind": "worker", "target": "worker-artifact", "label": "Compile branded pitch PDF" }
+      ]
+    },
+    {
+      "id": "gap-brief",
+      "name": "SEO/AEO Gap Brief",
+      "category": "Research",
+      "description": "Research topic via agent-query, load _project manifest, and save gap brief.",
+      "aliases": ["gap-brief"],
+      "tier": "deep",
+      "steps": [
+        { "id": "query", "kind": "agent", "target": "agent-query", "label": "Research topic via agent-query" },
+        { "id": "proj", "kind": "vault", "target": "vault_get", "doc_id": "{{active_ws}}:_project", "label": "Load _project manifest" },
+        { "id": "brief", "kind": "llm", "target": "brief", "prompt": "Write an SEO/AEO gap brief for {{active_ws}} ({{project.url}}) using: {{steps.query.output}}", "label": "Synthesize gap brief" },
+        { "id": "save", "kind": "vault", "target": "vault_upsert", "doc_id": "brief-{{slug(input.topic)}}", "label": "Save gap brief to mcp-vault" }
+      ]
+    },
+    {
+      "id": "doc-triage",
+      "name": "PDF Document Triage",
+      "category": "Files & Docs",
+      "description": "Extract PDF text via worker-docs, extract deliverables/deadlines/red flags, and save.",
+      "aliases": ["doc-triage"],
+      "tier": "fast",
+      "steps": [
+        { "id": "extract", "kind": "worker", "target": "worker-docs", "label": "Extract PDF text (pdftotext)" },
+        { "id": "triage", "kind": "llm", "target": "triage", "prompt": "Extract deliverables, hard deadlines, and red flags from: {{steps.extract.output}}", "label": "Triage document via llm-gateway" },
+        { "id": "save", "kind": "vault", "target": "vault_upsert", "doc_id": "triage-{{slug(input.file)}}", "label": "Save triage summary to mcp-vault" }
+      ]
+    },
+    {
+      "id": "service-triage",
+      "name": "System Service Triage",
+      "category": "System Ops",
+      "description": "Check sys_status + sys_logs via mcp-dev, diagnose root cause, and save.",
+      "aliases": ["triage"],
+      "tier": "fast",
+      "steps": [
+        { "id": "logs", "kind": "mcp-dev", "target": "sys_logs", "label": "Fetch sys_status & sys_logs" },
+        { "id": "diag", "kind": "llm", "target": "diagnose", "prompt": "Identify root cause and exact fix command from: {{steps.logs.output}}", "label": "Diagnose root cause" },
+        { "id": "save", "kind": "vault", "target": "vault_upsert", "doc_id": "triage-{{slug(input.service)}}", "label": "Save diagnosis to mcp-vault" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package ecosystem.v1;
+
+import "ecosystem/v1/envelope.proto";
+
+option go_package = "ecosystem/contracts/gen/go/ecosystem/v1;ecosystemv1";
+
+message WorkerJobRequest {
+  ContextEnvelope envelope = 1;
+  string worker = 2;
+  bytes payload_json = 3;
+}
+
+message WorkerJobResult {
+  ContextEnvelope envelope = 1;
+  string worker = 2;
+  string status = 3;
+  bytes output_json = 4;
+  string error = 5;
+}
+
+message QueryJobRequest {
+  ContextEnvelope envelope = 1;
+  string query = 2;
+}

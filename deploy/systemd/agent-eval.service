@@ -1,0 +1,12 @@
+[Unit]
+Description=Ecosystem Agent Eval (Daily 2:00 AM Trace & Workflow Evaluator)
+After=network-online.target nats-server.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/ecosystem/services/brains/agent-eval
+EnvironmentFile=-/opt/ecosystem/.env
+ExecStart=/opt/ecosystem/services/brains/agent-eval/.venv/bin/python main.py
+MemoryMax=256M
+NoNewPrivileges=true

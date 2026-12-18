@@ -1,0 +1,9 @@
+[Unit]
+Description=Run Ecosystem Agent Brief daily at 8:00 AM
+
+[Timer]
+OnCalendar=*-*-* 08:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

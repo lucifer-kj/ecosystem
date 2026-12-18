@@ -1,0 +1,21 @@
+[Unit]
+Description=Ecosystem Agent Forger (Python NATS JetStream Orchestrator)
+After=network-online.target nats-server.service mcp-vault.service llm-gateway.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/ecosystem/services/brains/agent-forger
+EnvironmentFile=/opt/ecosystem/.env
+ExecStart=/opt/ecosystem/services/brains/agent-forger/.venv/bin/python /opt/ecosystem/services/brains/agent-forger/main.py
+Restart=always
+RestartSec=3s
+
+# 4GB VPS Bulkhead
+MemoryMax=128M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target

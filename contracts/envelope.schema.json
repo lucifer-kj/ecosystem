@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ecosystem.local/contracts/envelope.v1.json",
+  "title": "ContextEnvelope",
+  "type": "object",
+  "required": ["trace_id", "workspace_id", "auth_scope", "timestamp"],
+  "properties": {
+    "trace_id": { "type": "string", "format": "uuid" },
+    "workspace_id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+    "auth_scope": { "type": "string", "enum": ["read_only", "standard", "elevated"] },
+    "timestamp": { "type": "string", "format": "date-time" }
+  }
+}
