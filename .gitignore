@@ -1,12 +1,42 @@
+﻿# Environment & secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Task runners / local configs
+justfile
+Justfile
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Rust
+target/
+
+# Go
 bin/
-data/
+dist/
+*.exe
+*.out
+*.test
+
+# Databases & logs
 *.db
 *.db-wal
 *.db-shm
-target/
-.venv/
-__pycache__/
+*.sqlite
+*.log
 
-# Synced build artifact
-services/cli/ops/workflows.json
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

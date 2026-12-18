@@ -1,0 +1,54 @@
+{
+  "version": "1.0",
+  "workflows": [
+    {
+      "id": "site-audit",
+      "name": "Site Security, SEO & Perf Audit",
+      "description": "Audit a URL using hosted site-auditor-api (worker-netsec), check vault history, synthesize prioritized fixes, and save to vault.",
+      "triggers": ["audit", "site-audit", "seo check", "security check", "check site", "inspect site"],
+      "tier": "fast",
+      "steps": [
+        { "kind": "worker", "target": "worker-netsec", "label": "Run site-auditor-api + header probe" },
+        { "kind": "vault", "target": "vault_search", "label": "Check prior vault audit notes" },
+        { "kind": "llm", "target": "summarize", "prompt": "Turn this raw site audit JSON and any prior vault notes into a concise, prioritized action plan (Security, SEO, Performance). Max 8 bullets.", "label": "Prioritize findings via llm-gateway" },
+        { "kind": "vault", "target": "vault_upsert", "label": "Persist audit summary to mcp-vault" }
+      ]
+    },
+    {
+      "id": "deep-research",
+      "name": "Deep Web Research & Brief",
+      "description": "Search hosted SearXNG + fetch top pages (worker-browser), merge with vault context, synthesize cited brief, and save to vault.",
+      "triggers": ["research", "deep-research", "web search", "look up", "find out", "search web"],
+      "tier": "deep",
+      "steps": [
+        { "kind": "worker", "target": "worker-browser", "label": "Query SearXNG + extract top pages" },
+        { "kind": "vault", "target": "vault_search", "label": "Retrieve related vault memory" },
+        { "kind": "llm", "target": "synthesize", "prompt": "Synthesize a concise, factual brief with inline source URLs from the web snippets and vault memory.", "label": "Synthesize brief via llm-gateway" },
+        { "kind": "vault", "target": "vault_upsert", "label": "Save research brief to mcp-vault" }
+      ]
+    },
+    {
+      "id": "data-analyze",
+      "name": "Data Profiling & SQL Analytics",
+      "description": "Profile CSV/JSON/Parquet or run SQL via ephemeral worker-data (Polars/DuckDB, 0 MB idle) and interpret results.",
+      "triggers": ["analyze", "data-analyze", "csv", "parquet", "dataset", "duckdb", "polars"],
+      "tier": "fast",
+      "steps": [
+        { "kind": "worker", "target": "worker-data", "label": "Profile dataset via DuckDB/Polars" },
+        { "kind": "llm", "target": "interpret", "prompt": "Interpret these dataset schema, row stats, and query results concisely. Call out anomalies or key takeaways.", "label": "Interpret stats via llm-gateway" }
+      ]
+    },
+    {
+      "id": "publish-report",
+      "name": "Approval-Gated Report Publish",
+      "description": "Fetch note from mcp-vault, verify approval gate, and write formatted artifact via worker-publish.",
+      "triggers": ["publish", "publish-report", "export report", "ship report"],
+      "tier": "fast",
+      "steps": [
+        { "kind": "vault", "target": "vault_search", "label": "Load source note from mcp-vault" },
+        { "kind": "approval", "target": "requires_approval", "label": "Verify approval gate" },
+        { "kind": "worker", "target": "worker-publish", "label": "Write published artifact + SHA256" }
+      ]
+    }
+  ]
+}
